@@ -1,0 +1,11 @@
+.git
+.pytest_cache
+.ruff_cache
+__pycache__
+**/__pycache__
+runtime
+logs
+tmp
+*.pt
+*.zip
+*.pdf

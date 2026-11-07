@@ -1,0 +1,90 @@
+name: pantry-hunt
+x-service: &service
+  restart: unless-stopped
+  init: true
+  environment: &environment
+    LOG_DIR: /app/logs
+  volumes:
+    - ./runtime/logs:/app/logs
+
+services:
+  storage:
+    <<: *service
+    build:
+      context: .
+      dockerfile: services/storage/Dockerfile
+    environment:
+      <<: *environment
+      DATABASE: /app/persistent/storage.sqlite
+    volumes:
+      - ./runtime/storage:/app/persistent
+      - ./runtime/logs:/app/logs
+
+  collector:
+    <<: *service
+    build:
+      context: .
+      dockerfile: services/collector/Dockerfile
+    environment:
+      <<: *environment
+      STORAGE_URL: http://storage:8002
+    depends_on:
+      storage:
+        condition: service_started
+
+  ml-service:
+    <<: *service
+    build:
+      context: .
+      dockerfile: services/ml_service/Dockerfile
+    environment:
+      <<: *environment
+      STORAGE_URL: http://storage:8002
+      WEIGHTS_PATH: /app/weights/yolov8s.pt
+      ARTIFACT_DIR: /app/artifacts
+      YOLO_CONFIG_DIR: /tmp/ultralytics
+      MPLCONFIGDIR: /tmp/matplotlib
+    volumes:
+      - type: bind
+        source: ./weights/yolov8s.pt
+        target: /app/weights/yolov8s.pt
+        read_only: true
+        bind:
+          create_host_path: false
+      - ./runtime/models:/app/artifacts
+      - ./runtime/logs:/app/logs
+    depends_on:
+      storage:
+        condition: service_started
+
+  web-master:
+    <<: *service
+    build:
+      context: .
+      dockerfile: services/web_master/Dockerfile
+    environment:
+      <<: *environment
+      STORAGE_URL: http://storage:8002
+      COLLECTOR_URL: http://collector:8001
+      ML_URL: http://ml-service:8003
+    ports:
+      - '127.0.0.1:8000:8000'
+    depends_on:
+      collector:
+        condition: service_started
+      ml-service:
+        condition: service_started
+
+  visualization:
+    <<: *service
+    build:
+      context: .
+      dockerfile: services/visualization/Dockerfile
+    environment:
+      <<: *environment
+      WEB_MASTER_URL: http://web-master:8000
+    ports:
+      - '127.0.0.1:80:8050'
+    depends_on:
+      web-master:
+        condition: service_started

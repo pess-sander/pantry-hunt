@@ -1,0 +1,735 @@
+яблоко:
+  detector_labels:
+  - apple
+банан:
+  detector_labels:
+  - banana
+апельсин:
+  detector_labels:
+  - orange
+помидор:
+  detector_labels:
+  - tomato
+огурец:
+  detector_labels:
+  - cucumber
+картофель:
+  detector_labels:
+  - potatoes
+морковь:
+  detector_labels:
+  - carrot
+лук:
+  detector_labels:
+  - onion
+капуста:
+  detector_labels:
+  - cabbage
+свекла:
+  detector_labels:
+  - beet
+сладкий перец:
+  detector_labels:
+  - bell pepper
+чеснок:
+  detector_labels:
+  - garlic
+яйцо:
+  detector_labels:
+  - boiled eggs
+  - egg product
+  - fried eggs
+молоко:
+  detector_labels:
+  - milk
+сыр:
+  detector_labels:
+  - cheese
+сливочное масло:
+  detector_labels:
+  - butter
+растительное масло:
+  detector_labels: []
+масло неуточненное:
+  detector_labels:
+  - oil
+сметана:
+  detector_labels:
+  - smetana
+творог:
+  detector_labels: []
+кефир:
+  detector_labels: []
+мука:
+  detector_labels: []
+сахар:
+  detector_labels:
+  - sugar
+соль:
+  detector_labels: []
+гречка:
+  detector_labels:
+  - buckwheat
+рис:
+  detector_labels:
+  - rice
+макароны:
+  detector_labels:
+  - pasta
+шампиньон:
+  detector_labels: []
+грибы:
+  detector_labels:
+  - mushrooms
+курица:
+  detector_labels: []
+вареная курица:
+  detector_labels:
+  - boiled chicken
+овсяные хлопья:
+  detector_labels: []
+укроп:
+  detector_labels:
+  - dill
+петрушка:
+  detector_labels:
+  - parsley
+лимон:
+  detector_labels:
+  - lemon
+брокколи:
+  detector_labels:
+  - broccoli
+баклажан:
+  detector_labels:
+  - eggplant
+кабачок:
+  detector_labels:
+  - zucchini
+тыква:
+  detector_labels:
+  - pumpkin
+хлеб:
+  detector_labels:
+  - bread
+сосиски:
+  detector_labels:
+  - sausages
+рыба:
+  detector_labels:
+  - fish
+авокадо:
+  detector_labels:
+  - avocado
+груша:
+  detector_labels:
+  - pear
+клубника:
+  detector_labels:
+  - strawberry
+виноград:
+  detector_labels:
+  - grapes
+зеленый горошек:
+  detector_labels:
+  - peas
+кукуруза:
+  detector_labels:
+  - corn
+мед:
+  detector_labels:
+  - honey
+майонез:
+  detector_labels:
+  - mayonnaise
+томатный соус:
+  detector_labels:
+  - tomato souce
+ачичук:
+  detector_labels:
+  - achichuk
+айран / катык:
+  detector_labels:
+  - airan-katyk
+миндаль:
+  detector_labels:
+  - almond
+абрикос:
+  detector_labels:
+  - apricot
+артишок:
+  detector_labels:
+  - artichoke
+руккола:
+  detector_labels:
+  - arugula
+асып:
+  detector_labels:
+  - asip
+спаржа:
+  detector_labels:
+  - asparagus
+бекон:
+  detector_labels:
+  - bacon
+пахлава:
+  detector_labels:
+  - baklava
+базилик:
+  detector_labels:
+  - basil
+баурсаки:
+  detector_labels:
+  - bauyrsak
+фасолевый суп:
+  detector_labels:
+  - bean soup
+фасоль:
+  detector_labels:
+  - beans
+шашлык из говядины:
+  detector_labels:
+  - beef shashlyk
+шашлык из говядины с овощами:
+  detector_labels:
+  - beef shashlyk-v
+пиво:
+  detector_labels:
+  - beer
+бешбармак:
+  detector_labels:
+  - beshbarmak
+напитки:
+  detector_labels:
+  - beverages
+маслины:
+  detector_labels:
+  - black olives
+ежевика:
+  detector_labels:
+  - blackberry
+голубика:
+  detector_labels:
+  - blueberry
+вареное мясо:
+  detector_labels:
+  - boiled meat
+борщ:
+  detector_labels:
+  - borsch
+бризоль:
+  detector_labels:
+  - brizol
+торты и пирожные:
+  detector_labels:
+  - cakes
+кешью:
+  detector_labels:
+  - cashew
+запеканка с мясом и овощами:
+  detector_labels:
+  - casserole with meat and vegetables
+цветная капуста:
+  detector_labels:
+  - cauliflower
+икра:
+  detector_labels:
+  - caviar
+сельдерей:
+  detector_labels:
+  - celery
+готовое блюдо из крупы:
+  detector_labels:
+  - cereal based cooked food
+чак-чак:
+  detector_labels:
+  - chak-chak
+чебурек:
+  detector_labels:
+  - cheburek
+сырный соус:
+  detector_labels:
+  - cheese souce
+вишня:
+  detector_labels:
+  - cherry
+каштаны:
+  detector_labels:
+  - chestnuts
+куриный шашлык:
+  detector_labels:
+  - chicken shashlyk
+куриный шашлык с овощами:
+  detector_labels:
+  - chicken shashlyk-v
+нут:
+  detector_labels:
+  - chickpeas
+перец чили:
+  detector_labels:
+  - chili pepper
+чипсы:
+  detector_labels:
+  - chips
+шоколад:
+  detector_labels:
+  - chocolate
+шоколадная паста:
+  detector_labels:
+  - chocolate paste
+булочки с корицей:
+  detector_labels:
+  - cinnabons
+кофе:
+  detector_labels:
+  - coffee
+сгущенное молоко:
+  detector_labels:
+  - condensed milk
+приготовленный баклажан:
+  detector_labels:
+  - cooked eggplant
+готовое мясное блюдо:
+  detector_labels:
+  - cooked food based on meat
+мясо с овощами:
+  detector_labels:
+  - cooked food meat with vegetables
+приготовленные помидоры:
+  detector_labels:
+  - cooked tomatoes
+приготовленный кабачок:
+  detector_labels:
+  - cooked zucchini
+печенье:
+  detector_labels:
+  - cookies
+кукурузные хлопья:
+  detector_labels:
+  - corn flakes
+тонкие блины:
+  detector_labels:
+  - crepe
+блины с начинкой:
+  detector_labels:
+  - crepe w filling
+круассан:
+  detector_labels:
+  - croissant
+сэндвич в круассане:
+  detector_labels:
+  - croissant sandwich
+котлета:
+  detector_labels:
+  - cutlet
+финики:
+  detector_labels:
+  - dates
+десерты:
+  detector_labels:
+  - desserts
+донер в лаваше:
+  detector_labels:
+  - doner-lavash
+донер в лепешке:
+  detector_labels:
+  - doner-nan
+питахайя:
+  detector_labels:
+  - dragon fruit
+сухофрукты:
+  detector_labels:
+  - dried fruits
+инжир:
+  detector_labels:
+  - figs
+картофель фри:
+  detector_labels:
+  - french fries
+жареный сыр:
+  detector_labels:
+  - fried cheese
+жареная курица:
+  detector_labels:
+  - fried chicken
+жареная рыба:
+  detector_labels:
+  - fried fish
+жареное мясо:
+  detector_labels:
+  - fried meat
+фрукты:
+  detector_labels:
+  - fruits
+гранола:
+  detector_labels:
+  - granola
+грейпфрут:
+  detector_labels:
+  - grapefruit
+стручковая фасоль:
+  detector_labels:
+  - green beans
+зеленые оливки:
+  detector_labels:
+  - green olives
+хачапури:
+  detector_labels:
+  - hachapuri
+гамбургер:
+  detector_labels:
+  - hamburger
+фундук:
+  detector_labels:
+  - hazelnut
+зелень:
+  detector_labels:
+  - herbs
+хинкали:
+  detector_labels:
+  - hinkali
+хот-дог:
+  detector_labels:
+  - hot dog
+хумус:
+  detector_labels:
+  - hummus
+хворост:
+  detector_labels:
+  - hvorost
+мороженое:
+  detector_labels:
+  - ice-cream
+иримшик:
+  detector_labels:
+  - irimshik
+варенье:
+  detector_labels:
+  - jam
+сок:
+  detector_labels:
+  - juice
+карта:
+  detector_labels:
+  - karta
+каттама-нан:
+  detector_labels:
+  - kattama-nan
+казы-карта:
+  detector_labels:
+  - kazy-karta
+кетчуп:
+  detector_labels:
+  - ketchup
+киви:
+  detector_labels:
+  - kiwi
+курт:
+  detector_labels:
+  - kurt
+куырдак:
+  detector_labels:
+  - kuyrdak
+кумыс / кымыран:
+  detector_labels:
+  - kymyz-kymyran
+жареный лагман:
+  detector_labels:
+  - lagman-fried
+лагман с бульоном:
+  detector_labels:
+  - lagman-w-soup
+лаваш:
+  detector_labels:
+  - lavash
+бобовые:
+  detector_labels:
+  - legumes
+лайм:
+  detector_labels:
+  - lime
+мандарин:
+  detector_labels:
+  - mandarin
+манго:
+  detector_labels:
+  - mango
+манты:
+  detector_labels:
+  - manty
+картофельное пюре:
+  detector_labels:
+  - mashed potato
+мясной суп:
+  detector_labels:
+  - meat based soup
+мясной продукт:
+  detector_labels:
+  - meat product
+дыня:
+  detector_labels:
+  - melon
+шашлык из рубленого мяса:
+  detector_labels:
+  - minced meat shashlyk
+мята:
+  detector_labels:
+  - mint
+смесь ягод:
+  detector_labels:
+  - mixed berries
+смесь орехов:
+  detector_labels:
+  - mixed nuts
+маффин:
+  detector_labels:
+  - muffin
+нарын:
+  detector_labels:
+  - naryn
+наурыз-коже:
+  detector_labels:
+  - nauryz-kozhe
+суп с лапшой:
+  detector_labels:
+  - noodles soup
+наггетсы:
+  detector_labels:
+  - nuggets
+бамия:
+  detector_labels:
+  - okra
+окрошка:
+  detector_labels:
+  - okroshka
+оливье:
+  detector_labels:
+  - olivie
+луковые кольца:
+  detector_labels:
+  - onion rings
+орама:
+  detector_labels:
+  - orama
+панкейки:
+  detector_labels:
+  - pancakes
+выпечка:
+  detector_labels:
+  - pastry
+персик:
+  detector_labels:
+  - peach
+арахис:
+  detector_labels:
+  - peanut
+пекан:
+  detector_labels:
+  - pecan
+хурма:
+  detector_labels:
+  - persimmon
+маринованная капуста:
+  detector_labels:
+  - pickled cabbage
+маринованный огурец:
+  detector_labels:
+  - pickled cucumber
+маринованный имбирь:
+  detector_labels:
+  - pickled ginger
+маринованный кабачок:
+  detector_labels:
+  - pickled squash
+пирог:
+  detector_labels:
+  - pie
+ананас:
+  detector_labels:
+  - pineapple
+фисташки:
+  detector_labels:
+  - pistachio
+пицца:
+  detector_labels:
+  - pizza
+плов:
+  detector_labels:
+  - plov
+слива:
+  detector_labels:
+  - plum
+гранат:
+  detector_labels:
+  - pomegranate
+каша:
+  detector_labels:
+  - porridge
+тыквенные семечки:
+  detector_labels:
+  - pumpkin seeds
+айва:
+  detector_labels:
+  - quince
+редис:
+  detector_labels:
+  - radish
+малина:
+  detector_labels:
+  - raspberry
+красная смородина:
+  detector_labels:
+  - redcurrant
+ребрышки:
+  detector_labels:
+  - ribs
+розмарин:
+  detector_labels:
+  - rosemary
+салат из свежих овощей:
+  detector_labels:
+  - salad fresh
+листовой салат:
+  detector_labels:
+  - salad leaves
+салат с жареным мясом и овощами:
+  detector_labels:
+  - salad with fried meat veggie
+салат с соусом:
+  detector_labels:
+  - salad with sauce
+самса:
+  detector_labels:
+  - samsa
+сэндвич:
+  detector_labels:
+  - sandwich
+зеленый лук:
+  detector_labels:
+  - scallion
+морепродукты:
+  detector_labels:
+  - seafood
+суп с морепродуктами:
+  detector_labels:
+  - seafood soup
+баранья голова:
+  detector_labels:
+  - sheep-head
+шельпек:
+  detector_labels:
+  - shelpek
+шурпа:
+  detector_labels:
+  - shorpa
+куриная шурпа:
+  detector_labels:
+  - shorpa chicken
+копченая рыба:
+  detector_labels:
+  - smoked fish
+закуски:
+  detector_labels:
+  - snacks
+хлебные снеки:
+  detector_labels:
+  - snacks bread
+газированный напиток:
+  detector_labels:
+  - soda
+соусы:
+  detector_labels:
+  - souces
+суп:
+  detector_labels:
+  - soup-plain
+соевый продукт:
+  detector_labels:
+  - soy product
+соевый соус:
+  detector_labels:
+  - soy souce
+шпинат:
+  detector_labels:
+  - spinach
+крепкий алкоголь:
+  detector_labels:
+  - spirits
+суши:
+  detector_labels:
+  - sushi
+рыба для суши:
+  detector_labels:
+  - sushi fish
+нори:
+  detector_labels:
+  - sushi nori
+сушки:
+  detector_labels:
+  - sushki
+сузьма:
+  detector_labels:
+  - suzbe
+батат:
+  detector_labels:
+  - sweet potatoes
+сладости:
+  detector_labels:
+  - sweets
+сырники:
+  detector_labels:
+  - syrniki
+таба-нан:
+  detector_labels:
+  - taba-nan
+талкан / жент:
+  detector_labels:
+  - talkan-zhent
+тартар:
+  detector_labels:
+  - tartar
+чай:
+  detector_labels:
+  - tea
+салат из помидоров и огурцов:
+  detector_labels:
+  - tomato-cucumber-salad
+жареная тушпара:
+  detector_labels:
+  - tushpara-fried
+тушпара с бульоном:
+  detector_labels:
+  - tushpara-w-soup
+тушпара без бульона:
+  detector_labels:
+  - tushpara-wo-soup
+вареники:
+  detector_labels:
+  - vareniki
+готовое овощное блюдо:
+  detector_labels:
+  - vegetable based cooked food
+овощной суп:
+  detector_labels:
+  - vegetable soup
+вафли:
+  detector_labels:
+  - waffles
+грецкий орех:
+  detector_labels:
+  - walnut
+васаби:
+  detector_labels:
+  - wasabi
+вода:
+  detector_labels:
+  - water
+арбуз:
+  detector_labels:
+  - watermelon
+вино:
+  detector_labels:
+  - wine
+куриные крылышки:
+  detector_labels:
+  - wings

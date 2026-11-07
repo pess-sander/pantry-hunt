@@ -1,0 +1,12 @@
+storage_url: http://127.0.0.1:8002
+weights_path: yolov8s.pt
+artifact_dir: runtime/models
+device: cpu
+image_size: 640
+confidence: 0.25
+threads: 2
+learning_rate: 0.35
+l2: 0.02
+max_calibration_ingredients: 8
+max_upload_mb: 10
+max_image_pixels: 20000000

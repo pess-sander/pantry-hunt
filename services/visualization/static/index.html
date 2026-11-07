@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Pantry Hunt</title>
+  <link rel="icon" type="image/png" href="/static/icon.png">
+  <link rel="stylesheet" href="/static/style.css">
+  <script src="/static/app.js" defer></script>
+</head>
+<body>
+  <header><h1 class="site-title">Pantry Hunt</h1>
+    <nav aria-label="Разделы">
+      <button class="tab active" data-tab="cook">Что приготовить</button>
+      <button class="tab" data-tab="recipes">Мои рецепты</button>
+      <button class="tab" data-tab="calibration">Калибровка</button>
+      <button class="tab" data-tab="stats">Статистика</button>
+    </nav>
+  </header>
+  <main>
+    <section id="cook" class="panel">
+      <div class="workspace photo-workspace">
+        <div class="inventory">
+          <h2>Покажите, какие продукты у вас есть</h2>
+          <div class="upload-stage">
+            <label class="upload" for="photo"><span class="upload-icon" aria-hidden="true">＋</span>
+              <strong>Выберите фото продуктов</strong><span>JPEG, PNG или WebP · до 10 МБ</span>
+              <input id="photo" type="file" accept="image/jpeg,image/png,image/webp"></label>
+            <div id="preview-wrap" class="photo-preview" hidden>
+              <canvas id="preview" aria-label="Выбранное фото с найденными продуктами"></canvas>
+              <button id="remove-photo" class="remove-photo" type="button" aria-label="Удалить фото"></button>
+            </div>
+          </div>
+          <button id="detect" class="secondary" disabled>Распознать продукты</button>
+          <p class="inline-message" role="status" aria-live="polite" hidden></p>
+          <div id="chips" class="chips" aria-label="Выбранные продукты"></div>
+          <form id="ingredient-form" class="inline-form">
+            <label class="sr-only" for="ingredient">Название продукта</label>
+            <input id="ingredient" placeholder="Например, помидор" maxlength="100">
+            <button class="secondary" type="submit">Добавить</button>
+          </form>
+          <button id="recommend" class="primary">Подобрать рецепты</button>
+        </div>
+        <div class="results-area" id="results-area" hidden><div class="section-heading"><h2>Предложенные рецепты</h2><span id="result-count"></span></div>
+          <div id="results"></div>
+        </div>
+      </div>
+    </section>
+    <section id="recipes" class="panel" hidden>
+      <div class="page-heading"><h1>Своя книга рецептов</h1><p>Новый рецепт участвует в подборе сразу после сохранения.</p></div>
+      <form id="recipe-import" class="import-row">
+        <label>Загрузить рецепты из JSON-файла<input id="recipe-file" type="file" accept="application/json,.json" required></label>
+        <button class="secondary">Загрузить файл</button>
+        <button id="seed-recipes" class="secondary" type="button">Загрузить пример коллекции</button>
+      </form>
+      <p class="inline-message" role="status" aria-live="polite" hidden></p>
+      <div class="workspace"><form id="recipe-form" class="editor">
+        <h2>Добавить рецепт</h2>
+        <label>Название<input name="name" required maxlength="160" placeholder="Омлет с помидорами"></label>
+        <label>Ингредиенты через запятую<textarea name="ingredients" required rows="3" placeholder="яйцо, молоко, помидор, сливочное масло"></textarea></label>
+        <p class="hint">Указывайте названия без количества: «яйцо», а не «2 яйца». Можно вводить новые продукты.</p>
+        <label>Время, минут<input name="cooking_time" type="number" min="1" max="1440" value="20" required></label>
+        <label>Как приготовить<textarea name="instructions" rows="5" required maxlength="10000"></textarea></label>
+        <button class="primary">Сохранить рецепт</button>
+      </form><div><h2>Рецепты в коллекции</h2><div id="recipe-list"></div><nav id="recipe-pagination" class="pagination" aria-label="Страницы рецептов"></nav></div></div>
+    </section>
+    <section id="calibration" class="panel" hidden>
+      <div class="page-heading"><h1>Калибровка предпочтений</h1><p>Выберите, какой из двух рецептов вам больше нравится.</p></div>
+      <p class="inline-message" role="status" aria-live="polite" hidden></p>
+      <div id="calibration-content"></div>
+    </section>
+    <section id="stats" class="panel" hidden>
+      <div class="page-heading"><h1>Статистика предпочтений</h1><p>Сколько сигналов собрано и что модель успела понять.</p></div>
+      <p class="inline-message" role="status" aria-live="polite" hidden></p>
+      <div id="preference-summary"></div>
+      <button id="reset-model" class="danger" type="button">Сбросить модель и статистику</button>
+    </section>
+  </main>
+</body>
+</html>

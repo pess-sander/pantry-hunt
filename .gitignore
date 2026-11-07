@@ -1,0 +1,8 @@
+__pycache__/
+.pytest_cache/
+.ruff_cache/
+runtime/
+logs/
+tmp/
+*.pt
+.env
