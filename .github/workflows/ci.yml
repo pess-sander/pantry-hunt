@@ -22,16 +22,19 @@ jobs:
 
       - name: Register test user
         run: |
+          endpoint=$(docker compose port web-master 8000)
           status=$(curl -fsS --retry 10 --retry-connrefused --retry-delay 1 \
             --retry-max-time 20 --max-time 5 -o /dev/null -w '%{http_code}' \
             -H 'Content-Type: application/json' \
             --data '{"username":"ci-user","password":"ci-password"}' \
-            http://127.0.0.1:8004/api/auth/register)
+            "http://$endpoint/api/auth/register")
           test "$status" = '201'
 
       - name: Show logs on failure
         if: failure()
-        run: docker compose logs --no-color storage web-master
+        run: |
+          docker compose ps --all
+          docker compose logs --no-color storage web-master
 
       - name: Stop services
         if: always()
