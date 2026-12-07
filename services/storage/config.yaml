@@ -1,1 +1,2 @@
 database: runtime/storage.sqlite
+session_days: 7

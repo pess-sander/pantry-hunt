@@ -1,5 +1,6 @@
 """Food detection and a tiny online ingredient preference model."""
 
+import hashlib
 import io
 import json
 import math
@@ -21,15 +22,12 @@ from common import (
     CalibrationChoice,
     Inventory,
     Reaction,
+    UserID,
     remote,
     setup,
 )
 
 app, config, logger = setup('ml_service')
-artifacts = Path(config['artifact_dir'])
-if not artifacts.is_absolute():
-    artifacts = ROOT / artifacts
-artifacts.mkdir(parents=True, exist_ok=True)
 weights_path = Path(config['weights_path'])
 if not weights_path.is_absolute():
     weights_path = ROOT / weights_path
@@ -62,19 +60,50 @@ def new_model(model_id=None):
     }
 
 
-def load_model():
-    path = artifacts / 'preferences.json'
-    if path.is_file():
-        try:
-            loaded = json.loads(path.read_text(encoding='utf-8'))
-            if loaded.get('type') == 'OnlineIngredientRanker':
-                return loaded
-        except (OSError, ValueError):
-            logger.exception('Could not load preference model')
-    return new_model()
+def storage(user_id, method, path, **kwargs):
+    return remote(
+        method,
+        f'{config["storage_url"]}/{path}',
+        headers={'X-User-ID': str(user_id)},
+        **kwargs,
+    )
 
 
-model = load_model()
+def list_preferences(user_id):
+    preferences = []
+    page_size = 1000
+    while True:
+        page = storage(
+            user_id,
+            'GET',
+            'preferences',
+            params={'offset': len(preferences), 'limit': page_size},
+        )
+        preferences.extend(page)
+        if len(page) < page_size:
+            return preferences
+
+
+def training_data(user_id):
+    recipes = storage(user_id, 'GET', 'recipes')
+    preferences = list_preferences(user_id)
+    features = [
+        (recipe['id'], recipe['ingredients'], recipe['cooking_time'])
+        for recipe in recipes
+    ]
+    payload = json.dumps((features, preferences), sort_keys=True).encode()
+    return recipes, preferences, hashlib.sha256(payload).hexdigest()
+
+
+def load_model(user_id, recipes, preferences, data_key):
+    cached = storage(user_id, 'GET', 'ranker')
+    if cached is not None and cached.get('data_key') == data_key:
+        return cached
+    model_id = f'{user_id:08x}{data_key[:24]}'
+    current = replay_preferences(recipes, preferences, model_id)
+    current['created_at'] = preferences[0]['created_at'] if preferences else None
+    current['updated_at'] = preferences[-1]['created_at'] if preferences else None
+    return current
 
 
 def recipe_features(recipe):
@@ -86,16 +115,14 @@ def recipe_features(recipe):
     return features
 
 
-def score(recipe, current=None):
-    current = current or model
+def score(recipe, current):
     return sum(
         current['weights'].get(name, 0.0) * value
         for name, value in recipe_features(recipe).items()
     )
 
 
-def update(features, current=None):
-    current = current or model
+def update(features, current):
     total = sum(
         current['weights'].get(name, 0.0) * value for name, value in features.items()
     )
@@ -110,8 +137,7 @@ def update(features, current=None):
     current['updated_at'] = datetime.now(timezone.utc).isoformat()
 
 
-def update_reaction(recipe, liked, current=None):
-    current = current or model
+def update_reaction(recipe, liked, current):
     features = recipe_features(recipe)
     if not liked:
         features = {name: -value for name, value in features.items()}
@@ -119,8 +145,7 @@ def update_reaction(recipe, liked, current=None):
     current['likes' if liked else 'dislikes'] += 1
 
 
-def update_choice(preferred, rejected, current=None):
-    current = current or model
+def update_choice(preferred, rejected, current):
     features = recipe_features(preferred)
     for name, value in recipe_features(rejected).items():
         features[name] = features.get(name, 0.0) - value
@@ -129,23 +154,17 @@ def update_choice(preferred, rejected, current=None):
     current['choices'] += 1
 
 
-def save_model(current=None, path=None):
-    current = current or model
-    path = path or artifacts / 'preferences.json'
-    temporary = path.with_suffix(path.suffix + '.tmp')
-    temporary.write_text(json.dumps(current, ensure_ascii=False), encoding='utf-8')
-    temporary.replace(path)
-
-
 def version_path(model_id):
     if not model_id.isalnum():
         raise HTTPException(422, 'Некорректный ID модели.')
-    return artifacts / f'model-{model_id}.json'
+    return f'model-versions/{model_id}'
 
 
 def model_summary_data(current):
     return {
-        key: value for key, value in current.items() if key != 'weights'
+        key: value
+        for key, value in current.items()
+        if key not in {'weights', 'data_key'}
     } | {
         'ingredient_weights': len(
             [name for name in current['weights'] if name != TIME_FEATURE]
@@ -153,15 +172,10 @@ def model_summary_data(current):
     }
 
 
-def replay_preferences(model_id=None, status='active'):
-    recipes = {
-        recipe['id']: recipe
-        for recipe in remote('GET', f'{config["storage_url"]}/recipes')
-    }
+def replay_preferences(recipes, preferences, model_id=None, status='active'):
+    recipes = {recipe['id']: recipe for recipe in recipes}
     trained = new_model(model_id)
-    preferences = remote('GET', f'{config["storage_url"]}/preferences')
-    preferences.sort(key=lambda record: record['created_at'])
-    for record in preferences:
+    for record in sorted(preferences, key=lambda record: record['created_at']):
         if record['type'] == 'reaction' and record['recipe_id'] in recipes:
             update_reaction(recipes[record['recipe_id']], record['liked'], trained)
         elif (
@@ -178,55 +192,56 @@ def replay_preferences(model_id=None, status='active'):
     return trained
 
 
+def refresh_model(user_id):
+    recipes, preferences, data_key = training_data(user_id)
+    current = replay_preferences(recipes, preferences)
+    storage(user_id, 'PUT', 'ranker', json={**current, 'data_key': data_key})
+    return current
+
+
 @app.post('/models', status_code=201)
-def create_model():
+def create_model(user_id: UserID):
     definition = new_model()
     definition['status'] = 'created'
-    save_model(definition, version_path(definition['id']))
+    storage(user_id, 'PUT', version_path(definition['id']), json=definition)
     return model_summary_data(definition)
 
 
 @app.get('/models')
-def list_models():
-    versions = []
-    for path in sorted(artifacts.glob('model-*.json')):
-        try:
-            versions.append(
-                model_summary_data(json.loads(path.read_text(encoding='utf-8')))
-            )
-        except (OSError, ValueError):
-            logger.exception('Could not read model version %s', path.name)
-    return versions
+def list_models(user_id: UserID):
+    versions = storage(user_id, 'GET', 'model-versions')
+    return [model_summary_data(version) for version in versions]
 
 
 @app.get('/models/{model_id}/summary')
-def model_summary(model_id: str):
-    path = version_path(model_id)
-    if not path.is_file():
-        raise HTTPException(404, 'Версия модели не найдена.')
-    return model_summary_data(json.loads(path.read_text(encoding='utf-8')))
+def model_summary(model_id: str, user_id: UserID):
+    model = storage(user_id, 'GET', version_path(model_id))
+    return model_summary_data(model)
 
 
 @app.post('/models/{model_id}/train')
-def train(model_id: str):
-    global model
+def train(model_id: str, user_id: UserID):
     path = version_path(model_id)
-    if not path.is_file():
-        raise HTTPException(404, 'Версия модели не найдена.')
-    definition = json.loads(path.read_text(encoding='utf-8'))
-    if definition.get('status') != 'created':
-        raise HTTPException(409, 'Эта версия модели уже обучена.')
-    trained = replay_preferences(model_id, 'trained')
     with model_lock:
-        model = trained
-        save_model(model, path)
-        save_model(model)
+        definition = storage(user_id, 'GET', path)
+        if definition['status'] != 'created':
+            raise HTTPException(409, 'Эта версия модели уже обучена.')
+        recipes, preferences, data_key = training_data(user_id)
+        trained = replay_preferences(recipes, preferences, model_id, 'trained')
+        storage(
+            user_id,
+            'PUT',
+            path,
+            params={'activate': 'true'},
+            json={**trained, 'data_key': data_key},
+        )
     return model_summary_data(trained)
 
 
 @app.get('/summary')
-def summary():
-    recipes = remote('GET', f'{config["storage_url"]}/recipes')
+def summary(user_id: UserID):
+    recipes, preferences, data_key = training_data(user_id)
+    model = load_model(user_id, recipes, preferences, data_key)
     ordered = sorted(
         (
             (name, weight)
@@ -279,11 +294,12 @@ def summary():
 
 
 @app.post('/recommend')
-def recommend(inventory: Inventory):
-    recipes = remote('GET', f'{config["storage_url"]}/recipes')
+def recommend(inventory: Inventory, user_id: UserID):
+    recipes, preferences, data_key = training_data(user_id)
+    model = load_model(user_id, recipes, preferences, data_key)
     reactions = {
         record['recipe_id']: record['liked']
-        for record in remote('GET', f'{config["storage_url"]}/preferences')
+        for record in preferences
         if record.get('type') == 'reaction'
     }
     available = set(inventory.ingredients)
@@ -293,14 +309,17 @@ def recommend(inventory: Inventory):
         matched = sorted(required & available)
         missing = sorted(required - available)
         if matched and len(missing) <= 2:
-            candidates.append((len(missing), -score(recipe), recipe, matched, missing))
+            candidates.append(
+                (len(missing), -score(recipe, model), recipe, matched, missing)
+            )
     candidates.sort(key=lambda item: (item[0], item[1], item[2]['id']))
     result = []
-    for _, _, recipe, matched, missing in candidates[: inventory.top_k]:
+    for candidate in candidates[:inventory.top_k]:
+        _, negative_score, recipe, matched, missing = candidate
         result.append(
             {
                 **recipe,
-                'score': float(score(recipe)),
+                'score': float(-negative_score),
                 'liked': reactions.get(recipe['id']),
                 'matched_ingredients': matched,
                 'missing_ingredients': missing,
@@ -310,46 +329,40 @@ def recommend(inventory: Inventory):
 
 
 @app.post('/feedback')
-def feedback(reaction: Reaction):
-    global model
-    recipe = remote('GET', f'{config["storage_url"]}/recipes/{reaction.recipe_id}')
-    preferences = remote('GET', f'{config["storage_url"]}/preferences')
-    previous = [
-        record
-        for record in preferences
-        if record.get('type') == 'reaction'
-        and record['recipe_id'] == reaction.recipe_id
-    ]
+def feedback(reaction: Reaction, user_id: UserID):
+    recipe = storage(user_id, 'GET', f'recipes/{reaction.recipe_id}')
     payload = {'type': 'reaction', **reaction.model_dump()}
-    if previous:
-        record = remote(
-            'PUT',
-            f'{config["storage_url"]}/preferences/{previous[-1]["id"]}',
-            json=payload,
-        )
-        for duplicate in previous[:-1]:
-            remote(
-                'DELETE',
-                f'{config["storage_url"]}/preferences/{duplicate["id"]}',
-            )
-    else:
-        record = remote(
-            'POST', f'{config["storage_url"]}/preferences', json=payload
-        )
     with model_lock:
-        model = replay_preferences()
-        save_model()
-    return {'preference': record, 'score': score(recipe)}
+        previous = [
+            record
+            for record in list_preferences(user_id)
+            if record['type'] == 'reaction'
+            and record['recipe_id'] == reaction.recipe_id
+        ]
+        if previous:
+            record = storage(
+                user_id,
+                'PUT',
+                f'preferences/{previous[-1]["id"]}',
+                json=payload,
+            )
+            for duplicate in previous[:-1]:
+                storage(user_id, 'DELETE', f'preferences/{duplicate["id"]}')
+        else:
+            record = storage(user_id, 'POST', 'preferences', json=payload)
+        model = refresh_model(user_id)
+    return {'preference': record, 'score': score(recipe, model)}
 
 
 @app.get('/calibration')
-def calibration():
-    recipes = remote('GET', f'{config["storage_url"]}/recipes')
+def calibration(user_id: UserID):
+    recipes, preferences, data_key = training_data(user_id)
     if len(recipes) < 2:
         raise HTTPException(422, 'Для калибровки нужны хотя бы два рецепта.')
+    model = load_model(user_id, recipes, preferences, data_key)
     used = {
         tuple(sorted([record['preferred_recipe_id'], record['rejected_recipe_id']]))
-        for record in remote('GET', f'{config["storage_url"]}/preferences')
+        for record in preferences
         if record.get('type') == 'calibration'
     }
     pairs = []
@@ -363,7 +376,7 @@ def calibration():
                 pairs.append(
                     (
                         key in used,
-                        abs(score(first) - score(second)),
+                        abs(score(first, model) - score(second, model)),
                         len(ingredients),
                         key,
                         ingredients,
@@ -378,34 +391,27 @@ def calibration():
 
 
 @app.post('/calibration')
-def choose(choice: CalibrationChoice):
-    global model
+def choose(choice: CalibrationChoice, user_id: UserID):
     if choice.preferred_recipe_id == choice.rejected_recipe_id:
         raise HTTPException(422, 'Выберите один из двух разных рецептов.')
-    remote(
-        'GET', f'{config["storage_url"]}/recipes/{choice.preferred_recipe_id}'
-    )
-    remote(
-        'GET', f'{config["storage_url"]}/recipes/{choice.rejected_recipe_id}'
-    )
-    record = remote(
-        'POST',
-        f'{config["storage_url"]}/preferences',
-        json={'type': 'calibration', **choice.model_dump()},
-    )
+    storage(user_id, 'GET', f'recipes/{choice.preferred_recipe_id}')
+    storage(user_id, 'GET', f'recipes/{choice.rejected_recipe_id}')
     with model_lock:
-        model = replay_preferences()
-        save_model()
+        record = storage(
+            user_id,
+            'POST',
+            'preferences',
+            json={'type': 'calibration', **choice.model_dump()},
+        )
+        refresh_model(user_id)
     return {'preference': record}
 
 
 @app.post('/reset')
-def reset():
-    global model
-    remote('DELETE', f'{config["storage_url"]}/preferences')
+def reset(user_id: UserID):
     with model_lock:
-        model = new_model()
-        save_model()
+        storage(user_id, 'DELETE', 'preferences')
+        model = refresh_model(user_id)
     return model_summary_data(model)
 
 

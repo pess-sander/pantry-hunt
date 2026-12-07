@@ -2,3 +2,4 @@ collector_url: http://127.0.0.1:8001
 storage_url: http://127.0.0.1:8002
 ml_url: http://127.0.0.1:8003
 max_upload_mb: 10
+secure_cookie: false

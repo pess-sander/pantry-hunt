@@ -41,7 +41,6 @@ services:
       <<: *environment
       STORAGE_URL: http://storage:8002
       WEIGHTS_PATH: /app/weights/yolov8s.pt
-      ARTIFACT_DIR: /app/artifacts
       YOLO_CONFIG_DIR: /tmp/ultralytics
       MPLCONFIGDIR: /tmp/matplotlib
     volumes:
@@ -51,7 +50,6 @@ services:
         read_only: true
         bind:
           create_host_path: false
-      - ./runtime/models:/app/artifacts
       - ./runtime/logs:/app/logs
     depends_on:
       storage:

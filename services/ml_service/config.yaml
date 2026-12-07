@@ -1,6 +1,5 @@
 storage_url: http://127.0.0.1:8002
 weights_path: yolov8s.pt
-artifact_dir: runtime/models
 device: cpu
 image_size: 640
 confidence: 0.25

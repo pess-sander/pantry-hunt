@@ -3,10 +3,13 @@
 import logging
 import os
 from pathlib import Path
+from typing import Annotated
 
 import httpx
 import yaml
-from fastapi import FastAPI, HTTPException, Request
+from fastapi import FastAPI, Header, HTTPException, Request
+from fastapi.exception_handlers import request_validation_exception_handler
+from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field, ValidationError, field_validator
 
@@ -70,6 +73,21 @@ class CalibrationChoice(BaseModel):
     rejected_recipe_id: int = Field(gt=0)
 
 
+class Credentials(BaseModel):
+    username: str = Field(
+        min_length=3, max_length=32, pattern=r'^[a-zA-Z0-9_-]+$'
+    )
+    password: str = Field(min_length=8, max_length=128)
+
+    @field_validator('username')
+    @classmethod
+    def normalize_username(cls, value):
+        return value.lower()
+
+
+UserID = Annotated[int, Header(alias='X-User-ID', gt=0)]
+
+
 def setup(service):
     with (ROOT / 'services' / service / 'config.yaml').open(encoding='utf-8') as stream:
         config = yaml.safe_load(stream)
@@ -87,7 +105,15 @@ def setup(service):
     app = FastAPI(title=f'Pantry Hunt — {service}')
 
     @app.exception_handler(ValidationError)
-    async def invalid_record(request: Request, exc: ValidationError):
+    @app.exception_handler(RequestValidationError)
+    async def invalid_record(
+        request: Request, exc: ValidationError | RequestValidationError
+    ):
+        if (
+            isinstance(exc, RequestValidationError)
+            and '/auth/' not in request.url.path
+        ):
+            return await request_validation_exception_handler(request, exc)
         return JSONResponse(
             status_code=422,
             content={
@@ -97,7 +123,20 @@ def setup(service):
 
     @app.middleware('http')
     async def log_request(request: Request, call_next):
+        origin = request.headers.get('origin')
+        public_api = request.url.path.startswith('/api/')
+        if (
+            public_api
+            and request.method in {'POST', 'PUT', 'DELETE'}
+            and origin is not None
+            and origin != f'{request.url.scheme}://{request.url.netloc}'
+        ):
+            return JSONResponse(
+                {'detail': 'Запрос с другого сайта отклонён.'}, status_code=403
+            )
         response = await call_next(request)
+        if public_api:
+            response.headers['Cache-Control'] = 'no-store'
         logger.info(
             '%s %s %s %s',
             request.method,

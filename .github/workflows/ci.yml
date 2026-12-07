@@ -1,0 +1,38 @@
+name: Pantry Hunt CI
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  registration:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Start registration services
+        run: docker compose up -d --build --no-deps storage web-master
+
+      - name: Register test user
+        run: |
+          status=$(curl -fsS --retry 10 --retry-connrefused --retry-delay 1 \
+            --retry-max-time 20 --max-time 5 -o /dev/null -w '%{http_code}' \
+            -H 'Content-Type: application/json' \
+            --data '{"username":"ci-user","password":"ci-password"}' \
+            http://127.0.0.1:8004/api/auth/register)
+          test "$status" = '201'
+
+      - name: Show logs on failure
+        if: failure()
+        run: docker compose logs --no-color storage web-master
+
+      - name: Stop services
+        if: always()
+        run: docker compose down

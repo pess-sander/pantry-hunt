@@ -10,21 +10,48 @@
 </head>
 <body>
   <header><h1 class="site-title">Pantry Hunt</h1>
-    <nav aria-label="Разделы">
+    <div id="account" class="account"$guest_only_hidden>
+      <span id="account-name">$account_name</span>
+      <button id="logout" class="logout-button" type="button" aria-label="Выйти" title="Выйти">
+        <span class="logout-door" aria-hidden="true"><span class="logout-door-leaf"></span></span>
+      </button>
+    </div>
+    <nav id="navigation" aria-label="Разделы"$guest_only_hidden>
       <button class="tab active" data-tab="cook">Что приготовить</button>
-      <button class="tab" data-tab="recipes">Мои рецепты</button>
+      <button class="tab" data-tab="recipes">Рецепты</button>
       <button class="tab" data-tab="calibration">Калибровка</button>
       <button class="tab" data-tab="stats">Статистика</button>
     </nav>
   </header>
   <main>
+    <!-- AUTH FORM -->
+    <section id="auth" class="editor auth-card" aria-labelledby="auth-title">
+      <h2 id="auth-title">$auth_title</h2>
+      <form id="$form_id" action="$form_action" method="post">
+        <label for="$username_id">Как Вас зовут?
+          <input id="$username_id" name="username" autocomplete="username"
+                 value="$username" required
+                 minlength="3" maxlength="32" pattern="[A-Za-z0-9_\-]+">
+        </label>
+        <label for="$password_id">Пароль
+          <input id="$password_id" name="password" type="password"
+                 autocomplete="$password_id"
+                 required minlength="8" maxlength="128">
+        </label>
+        <p id="auth-message" class="inline-message error" role="alert"$error_hidden>$error</p>
+        <button id="auth-submit" class="primary" type="submit">$submit_text</button>
+      </form>
+      <a id="auth-toggle" class="secondary" href="$alternate_url">$alternate_text</a>
+    </section>
+    <!-- AUTH FORM -->
+    <div id="application"$guest_only_hidden>
     <section id="cook" class="panel">
       <div class="workspace photo-workspace">
         <div class="inventory">
           <h2>Покажите, какие продукты у вас есть</h2>
           <div class="upload-stage">
             <label class="upload" for="photo"><span class="upload-icon" aria-hidden="true">＋</span>
-              <strong>Выберите фото продуктов</strong><span>JPEG, PNG или WebP · до 10 МБ</span>
+              <strong>Выберите фото продуктов</strong>
               <input id="photo" type="file" accept="image/jpeg,image/png,image/webp"></label>
             <div id="preview-wrap" class="photo-preview" hidden>
               <canvas id="preview" aria-label="Выбранное фото с найденными продуктами"></canvas>
@@ -37,7 +64,7 @@
           <form id="ingredient-form" class="inline-form">
             <label class="sr-only" for="ingredient">Название продукта</label>
             <input id="ingredient" placeholder="Например, помидор" maxlength="100">
-            <button class="secondary" type="submit">Добавить</button>
+            <button class="secondary ingredient-add" type="submit" aria-label="Добавить продукт"></button>
           </form>
           <button id="recommend" class="primary">Подобрать рецепты</button>
         </div>
@@ -47,7 +74,7 @@
       </div>
     </section>
     <section id="recipes" class="panel" hidden>
-      <div class="page-heading"><h1>Своя книга рецептов</h1><p>Новый рецепт участвует в подборе сразу после сохранения.</p></div>
+      <div class="page-heading"><h1>Книга рецептов</h1><p>Новый рецепт участвует в подборе сразу после сохранения.</p></div>
       <form id="recipe-import" class="import-row">
         <label>Загрузить рецепты из JSON-файла<input id="recipe-file" type="file" accept="application/json,.json" required></label>
         <button class="secondary">Загрузить файл</button>
@@ -75,6 +102,7 @@
       <div id="preference-summary"></div>
       <button id="reset-model" class="danger" type="button">Сбросить модель и статистику</button>
     </section>
+    </div>
   </main>
 </body>
 </html>

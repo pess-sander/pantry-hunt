@@ -22,6 +22,9 @@ async function api(path, options = {}) {
       const body = await response.json();
       detail = typeof body.detail === 'string' ? body.detail : 'Проверьте заполнение полей.';
     } catch (_) { /* Keep the readable fallback. */ }
+    if (response.status === 401 && !path.startsWith('auth/')) {
+      window.location.reload();
+    }
     throw new Error(detail);
   }
   return response.status === 204 ? null : response.json();
@@ -30,6 +33,11 @@ async function api(path, options = {}) {
 function jsonPost(body) {
   return {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(body)};
 }
+
+el('logout').onclick = () => action(el('logout'), async () => {
+  await api('auth/logout', {method: 'POST'});
+  window.location.assign('/');
+});
 
 async function action(button, task) {
   button.disabled = true;
