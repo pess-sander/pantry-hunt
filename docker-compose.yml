@@ -16,6 +16,15 @@ services:
     environment:
       <<: *environment
       DATABASE: /app/persistent/storage.sqlite
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - from urllib.request import urlopen; urlopen('http://127.0.0.1:8002/openapi.json', timeout=2).close()
+      interval: 2s
+      timeout: 3s
+      retries: 20
     volumes:
       - ./runtime/storage:/app/persistent
       - ./runtime/logs:/app/logs
@@ -65,6 +74,15 @@ services:
       STORAGE_URL: http://storage:8002
       COLLECTOR_URL: http://collector:8001
       ML_URL: http://ml-service:8003
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - from urllib.request import urlopen; urlopen('http://127.0.0.1:8000/openapi.json', timeout=2).close()
+      interval: 2s
+      timeout: 3s
+      retries: 20
     ports:
       - '127.0.0.1:8000:8000'
     depends_on:

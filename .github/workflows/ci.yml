@@ -18,13 +18,12 @@ jobs:
           persist-credentials: false
 
       - name: Start registration services
-        run: docker compose up -d --build --no-deps storage web-master
+        run: docker compose up --build --no-deps --wait --wait-timeout 60 storage web-master
 
       - name: Register test user
         run: |
           endpoint=$(docker compose port web-master 8000)
-          status=$(curl -fsS --retry 10 --retry-connrefused --retry-delay 1 \
-            --retry-max-time 20 --max-time 5 -o /dev/null -w '%{http_code}' \
+          status=$(curl -fsS --max-time 15 -o /dev/null -w '%{http_code}' \
             -H 'Content-Type: application/json' \
             --data '{"username":"ci-user","password":"ci-password"}' \
             "http://$endpoint/api/auth/register")
