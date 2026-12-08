@@ -79,11 +79,6 @@ class Credentials(BaseModel):
     )
     password: str = Field(min_length=8, max_length=128)
 
-    @field_validator('username')
-    @classmethod
-    def normalize_username(cls, value):
-        return value.lower()
-
 
 UserID = Annotated[int, Header(alias='X-User-ID', gt=0)]
 

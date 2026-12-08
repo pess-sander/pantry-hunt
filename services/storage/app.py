@@ -109,6 +109,10 @@ with connect() as connection, connection:
         username TEXT NOT NULL UNIQUE,
         salt BLOB NOT NULL,
         password_hash BLOB NOT NULL)''')
+    connection.execute(
+        'CREATE UNIQUE INDEX IF NOT EXISTS users_username_nocase '
+        'ON users (username COLLATE NOCASE)'
+    )
     connection.execute('''CREATE TABLE IF NOT EXISTS sessions (
         token_hash BLOB PRIMARY KEY,
         user_id INTEGER NOT NULL REFERENCES users(id),
@@ -155,7 +159,8 @@ def register(credentials: Credentials):
 def login(credentials: Credentials):
     with connect() as connection, connection:
         user = connection.execute(
-            'SELECT * FROM users WHERE username=?', (credentials.username,)
+            'SELECT * FROM users WHERE username COLLATE NOCASE=?',
+            (credentials.username,),
         ).fetchone()
         salt = user['salt'] if user else bytes(16)
         expected = user['password_hash'] if user else bytes(32)
